@@ -1,7 +1,14 @@
+# Zapisujemy plik app.py bezpośrednio w środowisku Colab (aktualizacja importów)
 app_code = """# -*- coding: utf-8 -*-
+import sys
+import os
+
+# Wymuszenie szukania modułów w bieżącym katalogu roboczym (zapobiega błędom importu w Streamlit Cloud)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in locals() else os.getcwd())
+
 import streamlit as st
 import pandas as pd
-import magazyn
+import logika_magazynu as magazyn
 
 st.set_page_config(page_title="Magazyn Elektroniki", layout="centered")
 
@@ -15,19 +22,19 @@ if "towary" not in st.session_state:
 # Formularz obsługi operacji magazynowych
 with st.form("operacja_form"):
     st.subheader("Wprowadź operację")
-    
+
     # Pobieramy unikalne nazwy do podpowiedzi w polu wyboru, lub pozwalamy wpisać własną
     istniejace_nazwy = st.session_state["towary"]["nazwa"].tolist()
-    
+
     towar_input = st.selectbox("Wybierz istniejący towar:", options=[""] + istniejace_nazwy)
     nowy_towar_input = st.text_input("Lub wpisz nowy towar (tylko do przyjęcia):")
-    
+
     # Ostateczna nazwa towaru wykazuje priorytet dla ręcznie wpisanej nazwy
     ostateczna_nazwa = nowy_towar_input.strip() if nowy_towar_input.strip() else towar_input
-    
+
     ilosc_input = st.number_input("Ilość:", min_value=1, step=1, value=1)
     rodzaj_operacji = st.radio("Rodzaj operacji:", ["Przyjęcie", "Wydanie"])
-    
+
     submit_button = st.form_submit_button("Zatwierdź")
 
 # Obsługa przesłania formularza
@@ -65,4 +72,4 @@ else:
 
 with open("app.py", "w", encoding="utf-8") as f:
     f.write(app_code)
-print("Plik app.py został pomyślnie zapisany.")
+print("Plik app.py został pomyślnie zapisany z unikalnym importem logiki.")
